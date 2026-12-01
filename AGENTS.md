@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Chat threads live in browser localStorage (src/lib/chat-store.ts), one route per thread at /chat/$threadId. Why: user chose multiple conversations; no backend yet.
+- Bot replies come from src/lib/bot-reply.ts (placeholder). Why: user will connect an AI model later; replace it with a server function, keep the UI awaiting a string.
