@@ -31,3 +31,5 @@ use the editor.
 
 - Chat threads live in browser localStorage (src/lib/chat-store.ts), one route per thread at /chat/$threadId. Why: user chose multiple conversations; no backend yet.
 - Bot replies come from src/lib/bot-reply.ts (placeholder). Why: user will connect an AI model later; replace it with a server function, keep the UI awaiting a string.
+- Keep the illustrative conversation and its state previews separate from stored threads; examples must not masquerade as live AI output or overwrite user messages.
+- Human handoff must disclose when no contact is configured; never imply that a request was sent without a real integration.
