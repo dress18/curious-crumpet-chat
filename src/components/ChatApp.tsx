@@ -2,7 +2,9 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ChefHat, Plus, SendHorizontal, Trash2, Menu, MessageCircle, AlertCircle } from "lucide-react";
 import { addMessage, createThread, deleteThread, ensureThread, useThreads } from "@/lib/chat-store";
-import { getBotReply } from "@/lib/bot-reply";
+import { getBotReply } from "@/lib/bot-reply.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { ChatExample } from "@/components/ChatExample";
@@ -20,6 +22,8 @@ export function ChatApp({ threadId }: { threadId: string }) {
   const threads = useThreads();
   const navigate = useNavigate();
   const thread = threads.find((t) => t.id === threadId);
+  const replyFn = useServerFn(getBotReply);
+  const replyMutation = useMutation({ mutationFn: replyFn });
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [humanOpen, setHumanOpen] = useState(false);
@@ -44,8 +48,10 @@ export function ChatApp({ threadId }: { threadId: string }) {
     addMessage(threadId, "user", clean);
     setTyping(true);
     try {
-      const reply = await getBotReply(clean);
-      addMessage(threadId, "assistant", reply);
+      const history = [...(thread?.messages ?? []).map((m) => ({ role: m.role, content: m.text.slice(0, 4000) })), { role: "user" as const, content: clean }].slice(-12);
+      const reply = await replyMutation.mutateAsync({ data: { messages: history } });
+      if (reply.ok) addMessage(threadId, "assistant", `${reply.text}\n\nGenerado con ${reply.model} · OpenRouter. No verificado con búsqueda web.`);
+      else setError(reply.error);
     } catch {
       setError("No pude obtener una respuesta. Tu mensaje sigue guardado; puedes intentarlo de nuevo o hablar con una persona.");
     } finally {
@@ -136,7 +142,7 @@ export function ChatApp({ threadId }: { threadId: string }) {
 
         <div className="shrink-0 border-b bg-card px-4 py-3">
           <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-medium">Recetas e ideas · Maqueta</span>
+            <span className="text-sm font-medium">Sazón · OpenRouter gratuito</span>
             <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={exampleOpen} onClick={() => setExampleOpen(!exampleOpen)}>{exampleOpen ? "Cerrar ejemplo" : "Ver ejemplo"}</Button><Button variant="ghost" size="sm" onClick={() => setHumanOpen(true)}><MessageCircle />Hablar con una persona</Button></div>
           </div>
         </div>
@@ -182,10 +188,11 @@ export function ChatApp({ threadId }: { threadId: string }) {
                   ),
                 )}
                 {typing && (
-                  <div className="flex gap-3" aria-label="Escribiendo">
+                  <div className="flex gap-3" role="status" aria-label="Escribiendo">
                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
                       <ChefHat className="size-4" />
                     </span>
+                    <span className="text-sm text-muted-foreground">Consultando OpenRouter…</span>
                     <span className="flex items-center gap-1 pt-1">
                       {[0, 150, 300].map((d) => (
                         <span key={d} className="size-2 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: `${d}ms` }} />
@@ -207,11 +214,12 @@ export function ChatApp({ threadId }: { threadId: string }) {
           }}
           className="mx-auto w-full max-w-2xl shrink-0 px-4 pb-3 pt-2"
         >
-          <p className="mb-2 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">Límites:</strong> sin IA conectada; respuestas de muestra, no asesoramiento médico ni garantías sobre alergias. Verifica las fuentes y la cocción. Los chats se guardan solo en este navegador.</p>
+          <p className="mb-2 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">Límites:</strong> la IA puede equivocarse; no ofrece garantías sobre alergias ni consejo médico. OpenRouter gratuito tiene cupos y disponibilidad variable. Al enviar, compartes el mensaje y hasta 11 mensajes anteriores con OpenRouter. El historial se guarda en este navegador.</p>
           <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-sm focus-within:border-primary">
             <textarea
               ref={inputRef}
               value={input}
+              maxLength={4000}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {

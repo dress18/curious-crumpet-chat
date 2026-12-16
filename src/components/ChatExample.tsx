@@ -10,7 +10,7 @@ export function ChatExample({ onHuman }: { onHuman: () => void }) {
     <section aria-label="Conversación de ejemplo" className="mb-8 border-b pb-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl">Conversación de ejemplo</h1>
-        <span className="text-xs text-muted-foreground">Contenido de muestra · sin IA conectada</span>
+        <span className="text-xs text-muted-foreground">Ejemplo fijo · no generado en este chat</span>
       </div>
       <div className="mb-6 flex flex-wrap gap-2" aria-label="Estados del ejemplo">
         {(["vacío", "cargando", "respuesta", "error"] as const).map((item) => (
