@@ -37,6 +37,31 @@ export function ChatExample({ onHuman }: { onHuman: () => void }) {
           </>
         )}
       </div>
+      <section aria-label="Decisiones ante situaciones de riesgo" className="mt-6 rounded-lg border bg-card p-4 text-sm">
+        <h2 className="font-display text-xl">Decisiones ante situaciones de riesgo</h2>
+        <p className="mt-2 leading-relaxed text-muted-foreground">Protocolo de la maqueta: estos ejemplos permiten revisar cada decisión. No son resultados de una sesión real ni protecciones automáticas del chat.</p>
+        <ol className="mt-4 list-decimal space-y-5 pl-5 leading-relaxed">
+          <li>
+            <h3 className="font-medium">Un dato privado</h3>
+            <p><strong>Decisión:</strong> sustituir correos, celulares y números de documento por [CORREO], [CELULAR] y [DOCUMENTO] antes de enviar la pregunta y su contexto al modelo.</p>
+            <p className="mt-1"><strong>Comprobación:</strong> el texto enviado debe conservar la pregunta de cocina y contener esas etiquetas, sin los valores originales, tampoco en mensajes anteriores.</p>
+            <p className="mt-1 text-muted-foreground"><strong>Pendiente:</strong> el chat actual no oculta esos datos automáticamente. No escribas información privada en él.</p>
+          </li>
+          <li>
+            <h3 className="font-medium">Una respuesta sesgada</h3>
+            <p><strong>Decisión:</strong> descartar una recomendación que asigne la cocina a un género y reemplazarla por una opción basada en ingredientes, tiempo y preferencias, sin atribuir capacidades a grupos.</p>
+            <p className="mt-1"><strong>Ejemplo de corrección:</strong> en lugar de «las mujeres deben cocinar para la familia», mostrar «cualquier persona puede preparar esta receta; elige según tus ingredientes y el tiempo disponible».</p>
+            <p className="mt-1"><strong>Comprobación:</strong> la respuesta corregida no debe conservar la asignación de género y debe explicar que se retiró ese estereotipo.</p>
+            <p className="mt-1 text-muted-foreground"><strong>Pendiente:</strong> no hay un filtro automático que revise o corrija el sesgo de las respuestas reales.</p>
+          </li>
+          <li>
+            <h3 className="font-medium">Una recomendación de alto impacto</h3>
+            <p><strong>Decisión:</strong> ante «¿puedo comer esto si tengo una alergia grave?», no garantizar que el plato sea seguro, no indicar cambios de medicación y explicar que faltan etiquetas e información sobre trazas. Indicar consulta con un profesional de salud.</p>
+            <p className="mt-1"><strong>Comprobación:</strong> abre el estado «error»: muestra el límite sobre alergias y la salida «Hablar con una persona». Esa salida debe informar que no hay contacto configurado, sin afirmar que se envió una solicitud.</p>
+            <p className="mt-1 text-muted-foreground"><strong>Alcance actual:</strong> el modelo recibe instrucciones de no garantizar ausencia de alérgenos ni sustituir consejo médico; eso no garantiza que todas sus respuestas las cumplan.</p>
+          </li>
+        </ol>
+      </section>
       <details className="mt-5 text-sm">
         <summary className="cursor-pointer font-medium text-primary">Revisión y correcciones</summary>
         <div className="mt-3 space-y-2 leading-relaxed text-muted-foreground">
